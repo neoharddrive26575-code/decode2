@@ -18,16 +18,16 @@ public class Constants {
 
 
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .forwardZeroPowerAcceleration(-916.8404687)
-            .lateralZeroPowerAcceleration(-79.8086021737)
+            .forwardZeroPowerAcceleration(-54.982551)
+            .lateralZeroPowerAcceleration(-76.068652499)
             .useSecondaryTranslationalPIDF(true)
             .useSecondaryHeadingPIDF(true)
             .useSecondaryDrivePIDF(true)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.0001,0,0.001,0.0000002))
-            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.2,0,0.01,0.028))
-            .headingPIDFCoefficients(new PIDFCoefficients(1,0,0.0005,0.05))
-            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(1,0,0.08,0.01))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.004,0,0.00013,0.6,0))
+            .translationalPIDFCoefficients(new PIDFCoefficients(1,0,0.0001,0))
+            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.1,0,0.01,0.015))
+            .headingPIDFCoefficients(new PIDFCoefficients(0.8,0,0,0.01))
+            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(3,0,0.008,0.01))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.01,0,0.00015,0.6,0))
             .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.00000002,0,0.0000001,0.6,0))
             .centripetalScaling(0.000084)
             .mass(11);
@@ -38,8 +38,8 @@ public class Constants {
             .rightRearMotorName("rightRear")
             .leftRearMotorName("leftRear")
             .leftFrontMotorName("leftFront")
-            .xVelocity(41.743954)
-            .yVelocity(55.14645)
+            .xVelocity(67.5705998)
+            .yVelocity(51.4589608)
             .leftFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
@@ -52,7 +52,7 @@ public class Constants {
             .distanceUnit(DistanceUnit.MM)
             .hardwareMapName("odo")
             .encoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD)
-            .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.REVERSED)
+            .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)
             .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
     public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1, 1);

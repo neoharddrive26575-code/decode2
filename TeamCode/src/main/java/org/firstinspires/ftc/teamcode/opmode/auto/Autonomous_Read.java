@@ -17,469 +17,431 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 
 @Autonomous(name = "Red Near")
-    public class Autonomous_Read extends OpMode {
+public class Autonomous_Read extends OpMode {
 
-        private DcMotor rightRear;
-        private DcMotor rightFront;
-        private DcMotor leftRear;
-        private DcMotor leftFront;
-        private Servo angle_1;
-        private Servo araise;
-        private Servo angle_2;
-        private DcMotor front_motor;
-        private DcMotor shooter1;
-        private DcMotor center_motor;
-        private DcMotor shooter2;
+    private DcMotor TopShooter;
+    private DcMotor LowerShooter;
+    private DcMotor rightRear;
+    private DcMotor rightFront;
+    private DcMotor leftRear;
+    private DcMotor leftFront;
+    private DcMotor Front;
+    private DcMotor Middle;
+    private Servo S1;
+    private Servo S2;
+    private Servo S3;
+    private Servo S4;
 
-        private Follower follower;
-        private Timer pathTimer, actionTimer, opmodeTimer;
-        private int pathState;
-
-
-        private final Pose startPose = new Pose(0, 0, Math.toRadians(-45)); // Start Pose of our robot.
-        private final Pose scorePose = new Pose(-20, 20, Math.toRadians(-42)); // Scoring Pose of our robot. It is facing the goal at a 135 degree angle.
-        private final Pose P_keep1 = new Pose(-37.2, 16, Math.toRadians(-88));
-        private final Pose keep1 = new Pose(-37.2, -10.5, Math.toRadians(-88));
-        private final Pose pre = new Pose(-44, -9, Math.toRadians(-89));
-        private final Pose open = new Pose(-44, -15, Math.toRadians(-88));
-        private final Pose scorePose2 = new Pose(-20, 20, Math.toRadians(-48));
-        private final Pose P_keep2 = new Pose(-57, 14, Math.toRadians(-87));
-        private final Pose keep2 = new Pose(-57, -20, Math.toRadians(-87));
-        private final Pose scorePose3 = new Pose(-50, 31, Math.toRadians(-37));
-        private final Pose P_keep3 = new Pose(-81.5, 14, Math.toRadians(-88));
-        private final Pose keep3 = new Pose(-81.5, -20, Math.toRadians(-88));
-        private final Pose scorePose4 = new Pose(-50, 33, Math.toRadians(-37));
-        private final Pose Final = new Pose(-82, -16, Math.toRadians(-46));
+    private Follower follower;
+    private Timer pathTimer, actionTimer, opmodeTimer;
+    private int pathState;
 
 
+    private final Pose startPose = new Pose(0, 0, Math.toRadians(-45)); // Start Pose of our robot.
+    private final Pose scorePose = new Pose(-30, 30, Math.toRadians(-42)); // Scoring Pose of our robot. It is facing the goal at a 135 degree angle.
+    private final Pose P_keep1 = new Pose(-38.2, 26, Math.toRadians(-88));
+    private final Pose keep1 = new Pose(-39.2, -6.5, Math.toRadians(-88));
+    private final Pose pre = new Pose(-48, 0, Math.toRadians(-89));
+    private final Pose open = new Pose(-48, -12, Math.toRadians(-88));
+    private final Pose scorePose2 = new Pose(-30, 30, Math.toRadians(-48));
+    private final Pose P_keep2 = new Pose(-62, 14, Math.toRadians(-87));
+    private final Pose keep2 = new Pose(-62, -20, Math.toRadians(-87));
+    private final Pose scorePose3 = new Pose(-50, 31, Math.toRadians(-37));
+
+    private final Pose Final = new Pose(-45, -8, Math.toRadians(-46));
 
 
+    private final Pose P_keep3 = new Pose(-81.5, 14, Math.toRadians(-88));
+    private final Pose keep3 = new Pose(-81.5, -20, Math.toRadians(-88));
+    private final Pose scorePose4 = new Pose(-50, 33, Math.toRadians(-37));
 
     private Path scorePreload;
-        private PathChain Pre_keep1, keep_1,Pre,Open, scoring2, Pre_keep2, keep_2, scoring3,Pre_keep3,keep_3,scoring4,Finale;
+    private PathChain Pre_keep1, keep_1,Pre,Open, scoring2, Pre_keep2, keep_2, scoring3,Pre_keep3,keep_3,scoring4,Finale;
 
-        public void buildPaths() {
-            /* This is our scorePreload path. We are using a BezierLine, which is a straight line. */
-            scorePreload = new Path(new BezierLine(startPose, scorePose));
-            scorePreload.setLinearHeadingInterpolation(startPose.getHeading(), scorePose.getHeading());
+    public void buildPaths() {
+        /* This is our scorePreload path. We are using a BezierLine, which is a straight line. */
+        scorePreload = new Path(new BezierLine(startPose, scorePose));
+        scorePreload.setLinearHeadingInterpolation(startPose.getHeading(), scorePose.getHeading());
 
-            Pre_keep1 = follower.pathBuilder()
-                    .addPath(new BezierLine(scorePose, P_keep1))
-                    .setLinearHeadingInterpolation(scorePose.getHeading(),P_keep1.getHeading())
-                    .build();
-            keep_1 = follower.pathBuilder()
-                    .addPath(new BezierLine(P_keep1, keep1))
-                    .setLinearHeadingInterpolation(P_keep1.getHeading(),keep1.getHeading())
-                    .build();
-            Pre = follower.pathBuilder()
-                    .addPath(new BezierLine(keep1, pre))
-                    .setLinearHeadingInterpolation(keep1.getHeading(),pre.getHeading())
-                    .build();
-            Open = follower.pathBuilder()
-                    .addPath(new BezierLine(pre, open))
-                    .setLinearHeadingInterpolation(pre.getHeading(),open.getHeading())
-                    .build();
-            scoring2 = follower.pathBuilder()
-                    .addPath(new BezierLine(open, scorePose2))
-                    .setLinearHeadingInterpolation(open.getHeading(),scorePose2.getHeading())
-                    .build();
-            Pre_keep2 = follower.pathBuilder()
-                    .addPath(new BezierLine(scorePose2, P_keep2))
-                    .setLinearHeadingInterpolation(scorePose2.getHeading(),P_keep2.getHeading())
-                    .build();
-            keep_2 = follower.pathBuilder()
-                    .addPath(new BezierLine(P_keep2, keep2))
-                    .setLinearHeadingInterpolation(P_keep2.getHeading(),keep2.getHeading())
-                    .build();
-            scoring3 = follower.pathBuilder()
-                    .addPath(new BezierLine(keep2, scorePose3))
-                    .setLinearHeadingInterpolation(keep2.getHeading(),scorePose3.getHeading())
-                    .build();
-            Pre_keep3 = follower.pathBuilder()
-                    .addPath(new BezierLine(scorePose3, P_keep3))
-                    .setLinearHeadingInterpolation(scorePose3.getHeading(),P_keep3.getHeading())
-                    .build();
-            keep_3 = follower.pathBuilder()
-                    .addPath(new BezierLine(P_keep3, keep3))
-                    .setLinearHeadingInterpolation(P_keep3.getHeading(),keep3.getHeading())
-                    .build();
-            scoring4 = follower.pathBuilder()
-                    .addPath(new BezierLine(keep3, scorePose4))
-                    .setLinearHeadingInterpolation(keep3.getHeading(),scorePose4.getHeading())
-                    .build();
-            Finale = follower.pathBuilder()
-                    .addPath(new BezierLine(scorePose4, Final))
-                    .setLinearHeadingInterpolation(scorePose4.getHeading(),Final.getHeading())
-                    .build();
+        Pre_keep1 = follower.pathBuilder()
+                .addPath(new BezierLine(scorePose, P_keep1))
+                .setLinearHeadingInterpolation(scorePose.getHeading(),P_keep1.getHeading())
+                .build();
+        keep_1 = follower.pathBuilder()
+                .addPath(new BezierLine(P_keep1, keep1))
+                .setLinearHeadingInterpolation(P_keep1.getHeading(),keep1.getHeading())
+                .build();
+        Pre = follower.pathBuilder()
+                .addPath(new BezierLine(keep1, pre))
+                .setLinearHeadingInterpolation(keep1.getHeading(),pre.getHeading())
+                .build();
+        Open = follower.pathBuilder()
+                .addPath(new BezierLine(pre, open))
+                .setLinearHeadingInterpolation(pre.getHeading(),open.getHeading())
+                .build();
+        scoring2 = follower.pathBuilder()
+                .addPath(new BezierLine(open, scorePose2))
+                .setLinearHeadingInterpolation(open.getHeading(),scorePose2.getHeading())
+                .build();
+        Pre_keep2 = follower.pathBuilder()
+                .addPath(new BezierLine(scorePose2, P_keep2))
+                .setLinearHeadingInterpolation(scorePose2.getHeading(),P_keep2.getHeading())
+                .build();
+        keep_2 = follower.pathBuilder()
+                .addPath(new BezierLine(P_keep2, keep2))
+                .setLinearHeadingInterpolation(P_keep2.getHeading(),keep2.getHeading())
+                .build();
+        scoring3 = follower.pathBuilder()
+                .addPath(new BezierLine(keep2, scorePose3))
+                .setLinearHeadingInterpolation(keep2.getHeading(),scorePose3.getHeading())
+                .build();
+        Pre_keep3 = follower.pathBuilder()
+                .addPath(new BezierLine(scorePose3, P_keep3))
+                .setLinearHeadingInterpolation(scorePose3.getHeading(),P_keep3.getHeading())
+                .build();
+        keep_3 = follower.pathBuilder()
+                .addPath(new BezierLine(P_keep3, keep3))
+                .setLinearHeadingInterpolation(P_keep3.getHeading(),keep3.getHeading())
+                .build();
+        scoring4 = follower.pathBuilder()
+                .addPath(new BezierLine(keep3, scorePose4))
+                .setLinearHeadingInterpolation(keep3.getHeading(),scorePose4.getHeading())
+                .build();
+        Finale = follower.pathBuilder()
+                .addPath(new BezierLine(scorePose4, Final))
+                .setLinearHeadingInterpolation(scorePose4.getHeading(),Final.getHeading())
+                .build();
 
     /*
     /* Here is an example for Constant Interpolation
     scorePreload.setConstantInterpolation(startPose.getHeading()); */
-            /* This is our grabPickup1 PathChain. We are using a single path with a BezierLine, which is a straight line. */
-
-        }
-
-
-        public void autonomousPathUpdate() throws InterruptedException {
-            switch (pathState) {
-                case 0:
-                    front_motor.setPower(1);
-                    center_motor.setPower(1);
-                    shooter1.setPower(0.6);
-                    shooter2.setPower(0.6);
-                    araise.setPosition(0.48);
-                    angle_1.setPosition(0);
-                    angle_2.setPosition(0);
-                    follower.setMaxPower(1);
-                    follower.followPath(scorePreload);
-                    setPathState(101);
-                    break;
-
-
-                case 101:
-                    if (!follower.isBusy()){
-                        follower.followPath(scorePreload);
-                        Thread.sleep(250);
-
-                        for (int i = 0;i < 3;i++){
-                            switch (i) {
-                                case 0:
-                                    shooter1.setPower(0.495);
-                                    shooter2.setPower(0.495);
-                                    break;
-                                case 1:
-                                    shooter1.setPower(0.465);
-                                    shooter2.setPower(0.465);
-                                    break;
-                                case 2:
-                                    shooter1.setPower(0.44);
-                                    shooter2.setPower(0.44);
-                                    break;
-                            }
-
-                            araise.setPosition(0.9);
-                            front_motor.setPower(0.7);
-                            center_motor.setPower(0.6);
-                            Thread.sleep(300);
-                            araise.setPosition(0.45);
-                            front_motor.setPower(1);
-                            center_motor.setPower(1);
-                            Thread.sleep(440);
-
-
-                        }
-                      setPathState(1);
-                      break;
-                    }
-                case 1:
-                    if (!follower.isBusy()){
-                    front_motor.setPower(1);
-                    center_motor.setPower(0.8);
-                    follower.setMaxPower(1);
-                    follower.followPath(Pre_keep1);
-                    shooter1.setPower(0.46);
-                    shooter2.setPower(0.46);
-                    setPathState(2);
-                    break;
-                    }
-
-                case 2:
-                    if (!follower.isBusy()){
-                        follower.setMaxPower(0.6);
-                        follower.followPath(keep_1);
-                        setPathState(-2);
-                        break;
-                    }
-                case -2:
-                    if (!follower.isBusy()){
-                        follower.setMaxPower(1);
-                        follower.followPath(Pre);
-                        setPathState(-3);
-                        break;
-                    }
-                case -3:
-                    if (!follower.isBusy()){
-                        follower.setMaxPower(1);
-                        follower.followPath(Open);
-                        setPathState(3);
-                        break;
-                    }
-                case 3:
-                    if (!follower.isBusy()){
-//                    if ((follower.getPose().getX() < (keep1.getX() + 1) && (follower.getPose().getY()) < (keep1.getY()) + 1)){
-                        Thread.sleep(1000);
-                        follower.setMaxPower(1);
-                        follower.followPath(scoring2);
-
-                        setPathState(102);
-                        break;
-                    }
-                case 102:
-                    if (!follower.isBusy()){
-                        for (int i = 0;i < 3;i++){
-                            switch (i) {
-                                case 0:
-                                    shooter1.setPower(0.46);
-                                    shooter2.setPower(0.46);
-                                    break;
-                                case 1:
-                                    shooter1.setPower(0.46);
-                                    shooter2.setPower(0.46);
-                                    break;
-                                case 2:
-                                    shooter1.setPower(0.46);
-                                    shooter2.setPower(0.46);
-                                    break;
-                            }
-
-                            araise.setPosition(0.9);
-                            front_motor.setPower(0.7);
-                            center_motor.setPower(0.6);
-                            Thread.sleep(300);
-                            araise.setPosition(0.45);
-                            front_motor.setPower(1);
-                            center_motor.setPower(1);
-                            Thread.sleep(440);
-
-
-                        }
-                        setPathState(4);
-                        break;
-                    }
-                case 4:
-                    if (!follower.isBusy()){
-                        front_motor.setPower(1);
-                        follower.setMaxPower(1);
-                        follower.followPath(Pre_keep2);
-                        shooter1.setPower(0.53);
-                        shooter2.setPower(0.53);
-                        setPathState(5);
-                        break;
-                    }
-
-                case 5:
-                    if (!follower.isBusy()){
-//                    if ((follower.getPose().getX() < (P_keep2.getX() + 1) && (follower.getPose().getY()) < (P_keep2.getY()) + 1)){
-                        follower.setMaxPower(0.6);
-                        follower.followPath(keep_2);
-                        setPathState(6);
-                        break;
-                    }
-                case 6:
-                    if (!follower.isBusy()){
-                        angle_1.setPosition(0.5);
-                        angle_2.setPosition(0.5);
-//                    if ((follower.getPose().getX() < (keep2.getX() + 1) && (follower.getPose().getY()) < (keep2.getY()) + 1)){
-                        Thread.sleep(200);
-                        follower.setMaxPower(1);
-                        follower.followPath(scoring3);
-
-                        setPathState(103);
-                        break;
-                    }
-                case 103:
-                    if (!follower.isBusy()){
-                        for (int i = 0;i < 3;i++){
-                            switch (i) {
-                                case 0:
-                                    shooter1.setPower(0.53);
-                                    shooter2.setPower(0.53);
-                                    break;
-                                case 1:
-                                    shooter1.setPower(0.52);
-                                    shooter2.setPower(0.52);
-                                    break;
-                                case 2:
-                                    shooter1.setPower(0.52);
-                                    shooter2.setPower(0.52);
-                                    break;
-                            }
-
-                            araise.setPosition(0.9);
-                            front_motor.setPower(0.7);
-                            center_motor.setPower(0.6);
-                            Thread.sleep(300);
-                            araise.setPosition(0.45);
-                            front_motor.setPower(1);
-                            center_motor.setPower(1);
-                            Thread.sleep(440);
-
-
-                        }
-                        setPathState(7);
-                        break;
-                    }
-
-                case 7:
-                    if (!follower.isBusy()){
-                        front_motor.setPower(1);
-                        follower.setMaxPower(1);
-                        follower.followPath(Pre_keep3);
-                        center_motor.setPower(0.8);
-                        shooter1.setPower(0.53);
-                        shooter2.setPower(0.53);
-                        setPathState(8);
-                        break;
-                    }
-
-                case 8:
-                    if (!follower.isBusy()){
-//                    if ((follower.getPose().getX() < (P_keep3.getX() + 1) && (follower.getPose().getY()) < (P_keep3.getY()) + 1)){
-                        follower.setMaxPower(0.6);
-                        follower.followPath(keep_3);
-                        setPathState(9);
-                        break;
-                    }
-                case 9:
-                    if (!follower.isBusy()){
-//                    if ((follower.getPose().getX() < (keep3.getX() + 1) && (follower.getPose().getY()) < (keep3.getY()) + 1)){
-                        Thread.sleep(100);
-                        follower.setMaxPower(1);
-                        follower.followPath(scoring4);
-
-                        setPathState(104);
-                        break;
-                    }
-                case 104:
-                    if (!follower.isBusy()){
-                        for (int i = 0;i < 3;i++){
-                            switch (i) {
-                                case 0:
-                                    shooter1.setPower(0.53);
-                                    shooter2.setPower(0.53);
-                                    break;
-                                case 1:
-                                    shooter1.setPower(0.52);
-                                    shooter2.setPower(0.52);
-                                    break;
-                                case 2:
-                                    shooter1.setPower(0.53);
-                                    shooter2.setPower(0.53);
-                                    setPathState(10);
-                                    break;
-                            }
-
-                            araise.setPosition(0.9);
-                            front_motor.setPower(0.7);
-                            center_motor.setPower(0.6);
-                            Thread.sleep(300);
-                            araise.setPosition(0.45);
-                            front_motor.setPower(1);
-                            center_motor.setPower(1);
-                            Thread.sleep(440);
-
-
-                        }
-
-                        break;
-                    }
-                case 10:
-                    if (!follower.isBusy()){
-                        follower.setMaxPower(1);
-                        follower.followPath(Finale);
-
-                        setPathState(11);
-                        break;
-                    }
-            }
-        }
-
-        /** These change the states of the paths and actions. It will also reset the timers of the individual switches **/
-
-        /**
-         * These change the states of the paths and actions
-         * It will also reset the timers of the individual switches
-         **/
-        public void setPathState(int pState) {
-            pathState = pState;
-            pathTimer.resetTimer();
-        }
-
-
-        @Override
-        public void loop() {
-
-
-            // These loop the movements of the robot
-            follower.update();
-
-            try {
-
-                autonomousPathUpdate();
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-
-            // Feedback to Driver Hub
-            telemetry.addData("path state", pathState);
-            telemetry.addData("x", follower.getPose().getX());
-            telemetry.addData("y", follower.getPose().getY());
-            telemetry.addData("heading", follower.getPose().getHeading());
-            telemetry.addData("time", opmodeTimer);
-        }
-
-        /**
-         * This method is called once at the init of the OpMode.
-         **/
-        @Override
-        public void init() {
-            pathTimer = new Timer();
-            opmodeTimer = new Timer();
-
-            opmodeTimer.resetTimer();
-
-            follower = Constants.createFollower(hardwareMap);
-            buildPaths();
-            follower.setStartingPose(startPose);
-
-            rightRear = hardwareMap.get(DcMotor.class, "rightRear");
-            rightFront = hardwareMap.get(DcMotor.class, "rightFront");
-            leftRear = hardwareMap.get(DcMotor.class, "leftRear");
-            leftFront = hardwareMap.get(DcMotor.class, "leftFront");
-            angle_1 = hardwareMap.get(Servo.class, "angle_1");
-            araise = hardwareMap.get(Servo.class, "araise");
-            angle_2 = hardwareMap.get(Servo.class, "angle_2");
-            front_motor = hardwareMap.get(DcMotor.class, "front_motor");
-            shooter1 = hardwareMap.get(DcMotor.class, "shooter1");
-            center_motor = hardwareMap.get(DcMotor.class, "center_motor");
-            shooter2 = hardwareMap.get(DcMotor.class, "shooter2");
-
-            shooter2.setDirection(DcMotor.Direction.REVERSE);
-            angle_1.setDirection(Servo.Direction.REVERSE);
-            araise.setDirection(Servo.Direction.REVERSE);
-
-
-
-
-
-
-
-
-
-
-        }
-
-        /**
-         * This method is called continuously after Init while waiting for "play".
-         **/
-        @Override
-        public void init_loop() {
-        }
-
-        /**
-         * This method is called once at the start of the OpMode.
-         * It runs all the setup actions, including building paths and starting the path system
-         **/
-        @Override
-        public void start() {
-            opmodeTimer.resetTimer();
-            setPathState(0);
-
-        }
-
-
-        @Override
-        public void stop() {
-        }
+        /* This is our grabPickup1 PathChain. We are using a single path with a BezierLine, which is a straight line. */
 
     }
+
+
+    public void autonomousPathUpdate() throws InterruptedException {
+        switch (pathState) {
+            case 0:
+                TopShooter.setPower(0.75);
+                LowerShooter.setPower(0.75);
+                follower.setMaxPower(1);
+                follower.followPath(scorePreload);
+                setPathState(101);
+                break;
+
+
+            case 101:
+                if (!follower.isBusy()) {
+                    for (int i = 0; i <= 3; i++) {
+                        switch (i) {
+                            case 0:
+                                TopShooter.setPower(0.81);
+                                LowerShooter.setPower(0.81);
+                                break;
+                            case 1:
+                                TopShooter.setPower(0.8);
+                                LowerShooter.setPower(0.8);
+                                break;
+                            case 2:
+                                TopShooter.setPower(0.78);
+                                LowerShooter.setPower(0.78);
+                                break;
+                        }
+
+                        S3.setPosition(0.66);
+                        S4.setPosition(0.52);
+                        Middle.setPower(1);
+                        Thread.sleep(300);
+
+                        S3.setPosition(0);
+                        S4.setPosition(0.36);
+                        Middle.setPower(-0.9);
+                        Thread.sleep(300);
+
+                        Front.setPower(1);
+                        Middle.setPower(1);
+                        Thread.sleep(500);
+
+                        Front.setPower(0);
+                        Middle.setPower(0);
+                        Thread.sleep(10);
+                    }
+                    setPathState(1);
+                    break;
+                }
+            case 1:
+                if (!follower.isBusy()){
+                    Front.setPower(0.78);
+                    follower.setMaxPower(1);
+                    follower.followPath(Pre_keep1);
+                    TopShooter.setPower(0.8);
+                    LowerShooter.setPower(0.8);
+                    setPathState(2);
+                    break;
+                }
+
+            case 2:
+                if (!follower.isBusy()){
+                    follower.setMaxPower(0.6);
+                    follower.followPath(keep_1);
+                    setPathState(-2);
+                    break;
+                }
+            case -2:
+                if (!follower.isBusy()){
+                    follower.setMaxPower(1);
+                    follower.followPath(Pre);
+                    setPathState(-3);
+                    break;
+                }
+            case -3:
+                if (!follower.isBusy()){
+                    follower.setMaxPower(1);
+                    follower.followPath(Open);
+                    setPathState(3);
+                    break;
+                }
+            case 3:
+                if (!follower.isBusy()){
+//                    if ((follower.getPose().getX() < (keep1.getX() + 1) && (follower.getPose().getY()) < (keep1.getY()) + 1)){
+                    Thread.sleep(1200);
+                    follower.setMaxPower(1);
+                    follower.followPath(scoring2);
+
+                    setPathState(102);
+                    break;
+                }
+            case 102:
+                if (!follower.isBusy()) {
+                    for (int i = 0; i <= 3; i++) {
+                        switch (i) {
+                            case 0:
+                                TopShooter.setPower(0.84);
+                                LowerShooter.setPower(0.84);
+                                break;
+                            case 1:
+                                TopShooter.setPower(0.8);
+                                LowerShooter.setPower(0.8);
+                                break;
+                            case 2:
+                                TopShooter.setPower(0.78);
+                                LowerShooter.setPower(0.78);
+                                break;
+                        }
+
+                        S3.setPosition(0.66);
+                        S4.setPosition(0.52);
+                        Middle.setPower(1);
+                        Thread.sleep(300);
+
+                        S3.setPosition(0);
+                        S4.setPosition(0.36);
+                        Middle.setPower(-0.9);
+                        Thread.sleep(300);
+
+                        Front.setPower(1);
+                        Middle.setPower(1);
+                        Thread.sleep(500);
+
+                        Front.setPower(0);
+                        Middle.setPower(0);
+                        Thread.sleep(10);
+                    }
+                    setPathState(4);
+                    break;
+                }
+            case 4:
+                if (!follower.isBusy()){
+                    Front.setPower(0.78);
+                    follower.setMaxPower(1);
+                    follower.followPath(Pre_keep2);
+                    TopShooter.setPower(0.8);
+                    LowerShooter.setPower(0.8);
+                    setPathState(5);
+                    break;
+                }
+
+            case 5:
+                if (!follower.isBusy()){
+//                    if ((follower.getPose().getX() < (P_keep2.getX() + 1) && (follower.getPose().getY()) < (P_keep2.getY()) + 1)){
+                    follower.setMaxPower(0.6);
+                    follower.followPath(keep_2);
+                    setPathState(6);
+                    break;
+                }
+            case 6:
+                if (!follower.isBusy()){
+
+//                    if ((follower.getPose().getX() < (keep2.getX() + 1) && (follower.getPose().getY()) < (keep2.getY()) + 1)){
+                    Thread.sleep(200);
+                    follower.setMaxPower(1);
+                    follower.followPath(scoring3);
+
+                    setPathState(103);
+                    break;
+                }
+            case 103:
+                if (!follower.isBusy()) {
+                    for (int i = 0; i <= 3; i++) {
+                        switch (i) {
+                            case 0:
+                                TopShooter.setPower(0.84);
+                                LowerShooter.setPower(0.84);
+                                break;
+                            case 1:
+                                TopShooter.setPower(0.8);
+                                LowerShooter.setPower(0.8);
+                                break;
+                            case 2:
+                                TopShooter.setPower(0.78);
+                                LowerShooter.setPower(0.78);
+                                break;
+                        }
+
+                        S3.setPosition(0.66);
+                        S4.setPosition(0.52);
+                        Middle.setPower(1);
+                        Thread.sleep(300);
+
+                        S3.setPosition(0);
+                        S4.setPosition(0.36);
+                        Middle.setPower(-0.9);
+                        Thread.sleep(300);
+
+                        Front.setPower(1);
+                        Middle.setPower(1);
+                        Thread.sleep(500);
+
+                        Front.setPower(0);
+                        Middle.setPower(0);
+                        Thread.sleep(10);
+                    }
+                    setPathState(7);
+                    break;
+                }
+            case 7:
+                if (!follower.isBusy()){
+
+//                    if ((follower.getPose().getX() < (keep2.getX() + 1) && (follower.getPose().getY()) < (keep2.getY()) + 1)){
+                    follower.setMaxPower(1);
+                    follower.followPath(Finale);
+
+                    setPathState(11111);
+                    break;
+                }
+
+
+        }}
+
+    /** These change the states of the paths and actions. It will also reset the timers of the individual switches **/
+
+    /**
+     * These change the states of the paths and actions
+     * It will also reset the timers of the individual switches
+     **/
+    public void setPathState(int pState) {
+        pathState = pState;
+        pathTimer.resetTimer();
+    }
+
+
+    @Override
+    public void loop() {
+
+
+        // These loop the movements of the robot
+        follower.update();
+
+        try {
+
+            autonomousPathUpdate();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        // Feedback to Driver Hub
+        telemetry.addData("path state", pathState);
+        telemetry.addData("x", follower.getPose().getX());
+        telemetry.addData("y", follower.getPose().getY());
+        telemetry.addData("heading", follower.getPose().getHeading());
+        telemetry.addData("time", opmodeTimer);
+    }
+
+    /**
+     * This method is called once at the init of the OpMode.
+     **/
+    @Override
+    public void init() {
+        pathTimer = new Timer();
+        opmodeTimer = new Timer();
+
+        opmodeTimer.resetTimer();
+
+        follower = Constants.createFollower(hardwareMap);
+        buildPaths();
+        follower.setStartingPose(startPose);
+
+        rightRear = hardwareMap.get(DcMotor.class, "rightRear");
+        rightFront = hardwareMap.get(DcMotor.class, "rightFront");
+        leftRear = hardwareMap.get(DcMotor.class, "leftRear");
+        leftFront = hardwareMap.get(DcMotor.class, "leftFront");
+
+        S1 = hardwareMap.get(Servo.class, "S1");
+        S2 = hardwareMap.get(Servo.class, "S2");
+        S3 = hardwareMap.get(Servo.class, "S3");
+        S4 = hardwareMap.get(Servo.class, "S4");
+
+        Front = hardwareMap.get(DcMotor.class, "Front");
+        Middle = hardwareMap.get(DcMotor.class, "Middle");
+
+        LowerShooter = hardwareMap.get(DcMotor.class, "LowerShooter");
+        TopShooter = hardwareMap.get(DcMotor.class, "TopShooter");
+
+        rightRear.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftRear.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        leftFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        leftRear.setDirection(DcMotor.Direction.REVERSE);
+        leftFront.setDirection(DcMotor.Direction.REVERSE);
+
+        Front.setDirection(DcMotor.Direction.REVERSE);
+        Middle.setDirection(DcMotor.Direction.REVERSE);
+
+        S1.setDirection(Servo.Direction.REVERSE);
+        S2.setDirection(Servo.Direction.FORWARD);
+        S3.setDirection(Servo.Direction.REVERSE);
+        S4.setDirection(Servo.Direction.REVERSE);
+
+        LowerShooter.setDirection(DcMotor.Direction.REVERSE);
+        TopShooter.setDirection(DcMotor.Direction.REVERSE);
+
+
+
+    }
+
+    /**
+     * This method is called continuously after Init while waiting for "play".
+     **/
+    @Override
+    public void init_loop() {
+    }
+
+    /**
+     * This method is called once at the start of the OpMode.
+     * It runs all the setup actions, including building paths and starting the path system
+     **/
+    @Override
+    public void start() {
+        opmodeTimer.resetTimer();
+        setPathState(0);
+
+    }
+
+
+    @Override
+    public void stop() {
+    }
+
+}
